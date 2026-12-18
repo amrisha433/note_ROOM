@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.*
@@ -17,7 +18,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 
 @Composable
-fun NoteScreen(modifier: Modifier = Modifier) {
+fun NoteScreen(viewModel: NotesViewModel) {
+
+    //get note at real time from db
+    val notes by viewModel.notes.collectAsState()
 
     var title by remember { mutableStateOf("") }
     var content by remember { mutableStateOf("") }
@@ -46,7 +50,13 @@ fun NoteScreen(modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(10.dp))
 
         Button(
-            onClick = { /*TODO*/ },
+            onClick = {
+                if(title.isNotEmpty() && content.isNotEmpty()){
+                    viewModel.addNote(title, content)
+                }else{
+
+                }
+            },
             modifier = Modifier.fillMaxWidth(),
 
         ){
@@ -60,18 +70,18 @@ fun NoteScreen(modifier: Modifier = Modifier) {
         Spacer(modifier = Modifier.height(12.dp))
 
         LazyColumn(verticalArrangement = Arrangement.spacedBy(11.dp)){
-            items(10){
+            items(notes){ note ->
             Surface(modifier = Modifier.fillMaxWidth()
                 .clickable { /*TODO*/ },
-                color = Color.Blue.copy(alpha = 0.6f),
+                color = Color(note.color),
                 shape = RoundedCornerShape(14.dp)
             ) {
                 Column(modifier = Modifier.fillMaxSize().padding(16.dp)){
-                    Text(text = "Note Screen",
+                    Text(text = note.title,
                         style = MaterialTheme.typography.titleLarge
                     )
                     Spacer(modifier = Modifier.height(12.dp))
-                    Text(text = "Content from database",
+                    Text(text = note.content,
                         style = MaterialTheme.typography.bodySmall)
                 }
 
@@ -82,8 +92,9 @@ fun NoteScreen(modifier: Modifier = Modifier) {
     }
 }
 
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-private fun NoteScreenPreview() {
-    NoteScreen()
-}
+//
+//@Preview(showBackground = true, showSystemUi = true)
+//@Composable
+//private fun NoteScreenPreview() {
+//    NoteScreen()
+//}
