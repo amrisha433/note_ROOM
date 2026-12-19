@@ -1,4 +1,4 @@
-package com.amrisha.note_room.ui.screens
+package com.amrisha.note_room.ui.screens.NoteScreen
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
@@ -14,21 +14,38 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.amrisha.note_room.data.local.Note
+import com.amrisha.note_room.ui.screens.NoteScreen.NotesViewModel
 
 @Composable
-fun NoteScreen(viewModel: NotesViewModel) {
+fun NoteScreen(viewModel: NotesViewModel,
+               onOpenNote: (Note) -> Unit,
+               editingNote: Note? = null,
+               onDoneEditing: () -> Unit) {
 
     //get note at real time from db
     val notes by viewModel.notes.collectAsState()
 
     var title by remember { mutableStateOf("") }
     var content by remember { mutableStateOf("") }
+    var currentEditing by remember { mutableStateOf<Note?>(null) }
 
+
+    LaunchedEffect(editingNote) {
+        if (editingNote != null) {
+            currentEditing = editingNote
+            title = editingNote.title
+            content = editingNote.content
+            onDoneEditing() // Reset editing state
+        } else {
+            title = ""
+            content = ""
+        }
+    }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)){
-        Text(text = "Notes",
+        Text(text = if (currentEditing == null) "Add Note" else "Update Note",
             style = MaterialTheme.typography.titleLarge
         )
         Spacer(modifier = Modifier.height(12.dp))
@@ -52,7 +69,16 @@ fun NoteScreen(viewModel: NotesViewModel) {
         Button(
             onClick = {
                 if(title.isNotEmpty() && content.isNotEmpty()){
-                    viewModel.addNote(title, content)
+                    if (currentEditing == null){
+                        viewModel.addNote(title, content)
+                    }else{
+                        viewModel.updateNote(currentEditing!!.copy(
+                            title = title, content = content
+                        ))
+                        currentEditing = null
+                    }
+                    title = ""
+                    content = ""
                 }else{
 
                 }
@@ -60,7 +86,9 @@ fun NoteScreen(viewModel: NotesViewModel) {
             modifier = Modifier.fillMaxWidth(),
 
         ){
-            Text(text = "Add Note")
+            Text(text = if (currentEditing == null) "Add Note" else "Update Note",
+                //style = MaterialTheme.typography.titleLarge
+            )
         }
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -72,7 +100,7 @@ fun NoteScreen(viewModel: NotesViewModel) {
         LazyColumn(verticalArrangement = Arrangement.spacedBy(11.dp)){
             items(notes){ note ->
             Surface(modifier = Modifier.fillMaxWidth()
-                .clickable { /*TODO*/ },
+                .clickable { onOpenNote(note) },
                 color = Color(note.color),
                 shape = RoundedCornerShape(14.dp)
             ) {

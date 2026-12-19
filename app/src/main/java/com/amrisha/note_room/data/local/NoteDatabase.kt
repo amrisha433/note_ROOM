@@ -31,6 +31,7 @@ abstract class NoteDatabase : RoomDatabase() {
                     .build().also { INSTANCE = it }
             }
         }
+
     }
 
 }

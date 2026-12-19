@@ -1,4 +1,4 @@
-package com.amrisha.note_room.ui.screens
+package com.amrisha.note_room.ui.screens.NoteScreen
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -11,11 +11,16 @@ import kotlinx.coroutines.launch
 
 class NotesViewModel(private val repository: NoteRepository): ViewModel(){
 
-    val notes = repository.getNotes().stateIn(viewModelScope, SharingStarted.WhileSubscribed(), emptyList())
+    val notes = repository.getNotes().stateIn(viewModelScope, SharingStarted.Companion.WhileSubscribed(), emptyList())
 
     fun addNote(title: String, content: String)= viewModelScope.launch {
         val color = ColorUtil.getRandomColor()
-        repository.addNote(Note(title = title, content = content,color = color))
+        repository.addNote(Note(title = title, content = content, color = color))
     }
+
+    fun updateNote(note: Note) = viewModelScope.launch {
+        repository.updateNote(note)
+    }
+
 
 }
