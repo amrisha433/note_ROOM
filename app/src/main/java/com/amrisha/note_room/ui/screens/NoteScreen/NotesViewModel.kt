@@ -22,5 +22,9 @@ class NotesViewModel(private val repository: NoteRepository): ViewModel(){
         repository.updateNote(note)
     }
 
+    fun deleteNote(note: Note) = viewModelScope.launch {
+        repository.deleteNote(note)
+    }
+
 
 }

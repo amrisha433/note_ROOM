@@ -1,6 +1,7 @@
 package com.amrisha.note_room.data.local
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -18,4 +19,6 @@ interface Note_Dao {
     @Update
     suspend fun update(note: Note) //to update note
 
+    @Delete
+    suspend fun delete(note: Note) //to delete note
 }

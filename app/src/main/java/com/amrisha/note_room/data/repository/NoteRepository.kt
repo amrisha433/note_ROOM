@@ -9,6 +9,7 @@ class NoteRepository(private val dao: Note_Dao) {
     fun getNotes() : Flow<List<Note>> = dao.getAllNotes()
     suspend fun addNote(note: Note) = dao.insert(note)
     suspend fun updateNote(note: Note) = dao.update(note)
+    suspend fun deleteNote(note: Note) = dao.delete(note)
 
 
 }

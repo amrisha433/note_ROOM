@@ -40,15 +40,20 @@ class MainActivity : ComponentActivity() {
                     NoteScreen(
                         viewModel= viewModel,
                         onOpenNote = {note -> selectedNote = note},
-                        editingNote = selectedNote,
+                        editingNote = editingNote,
                         onDoneEditing = {editingNote = null})
                 }else{
                     ReadNoteScreen(note = selectedNote!!,
-                        onBack = {selectedNote == null},
-                        onEdit = {note ->
-                            editingNote == note
+                        onBack = {selectedNote = null},
+                        onEdit = { note ->
+                            editingNote = note
                             selectedNote = null
-                        })
+                        },
+                        onDelete = {
+                            viewModel.deleteNote(selectedNote!!)
+                            selectedNote = null
+                        }
+                        )
                 }
 
             }
